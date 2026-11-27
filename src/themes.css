@@ -44,3 +44,43 @@
   --color-shell: #fafafa;
   --color-shell-panel: #ffffff;
 }
+
+/* TripPace — ported from the original TripPace planner: deep slate night,
+ * mint primary, warm tip/food accents. Colors are oklch, as in the source. */
+[data-theme="trippace"] {
+  color-scheme: dark;
+  --radius: 0.5rem;
+  --color-background: oklch(0.155 0.004 250);
+  --color-foreground: oklch(0.945 0.004 250);
+  --color-card: oklch(0.198 0.004 250);
+  --color-card-foreground: oklch(0.945 0.004 250);
+  --color-popover: oklch(0.198 0.004 250);
+  --color-popover-foreground: oklch(0.945 0.004 250);
+  --color-primary: oklch(0.84 0.115 163);
+  --color-primary-foreground: oklch(0.2 0.025 163);
+  --color-secondary: oklch(0.285 0.01 250);
+  --color-secondary-foreground: oklch(0.945 0.004 250);
+  --color-muted: oklch(0.255 0.006 250);
+  --color-muted-foreground: oklch(0.685 0.01 250);
+  --color-accent: oklch(0.265 0.008 250);
+  --color-accent-foreground: oklch(0.945 0.004 250);
+  --color-destructive: oklch(0.74 0.16 25);
+  --color-destructive-foreground: oklch(0.155 0.004 250);
+  --color-border: oklch(0.29 0.007 250);
+  --color-input: oklch(0.29 0.007 250);
+  --color-ring: oklch(0.84 0.115 163);
+  --color-info: oklch(0.78 0.105 245);
+  --color-warning: oklch(0.82 0.13 78);
+  --color-tip: oklch(0.78 0.1 78);
+  --color-museum: oklch(0.78 0.1 300);
+  --color-food: oklch(0.78 0.12 48);
+  --color-outdoor: oklch(0.84 0.115 163);
+  --color-sightseeing: oklch(0.78 0.105 245);
+  --color-chill: oklch(0.76 0.025 250);
+  --color-cover-foreground: oklch(0.99 0 0);
+  --color-cover-scrim: oklch(0.12 0.015 160 / 78%);
+  --shadow-card: 0 1px 2px 0 rgba(0, 0, 0, 0.12);
+  --shadow-card-hover: 0 2px 8px 0 rgba(0, 0, 0, 0.16);
+  --color-shell: oklch(0.155 0.004 250);
+  --color-shell-panel: oklch(0.198 0.004 250);
+}

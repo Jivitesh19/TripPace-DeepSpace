@@ -18,6 +18,13 @@
  * signed-in user connects and acts on the app owner's account. Server code
  * that acts for a user in the background (e.g. a cron job) uses
  * `callComposio(env, ..., { asUser })` from 'deepspace/worker' instead.
+ *
+ * TripPace: every paid call is billed to the signed-in person who triggers
+ * it, and the server actions in src/actions/index.ts add a per-user daily cap
+ * on top (the platform does not rate-limit these endpoints itself).
+ *   - openai/chat-completion       itinerary generation (gpt-4o-mini, JSON)
+ *   - wikipedia/get-page-summary   destination + stop enrichment
+ *   - exa/search                   fallback enrichment when Wikipedia has no page
  */
 
 export const integrations: Record<
@@ -26,5 +33,7 @@ export const integrations: Record<
 > = {
   google: { billing: 'user' },
   composio: { billing: 'user' },
-  // openai: { billing: 'developer', anonymous: true },
+  openai: { billing: 'user' },
+  wikipedia: { billing: 'user' },
+  exa: { billing: 'user' },
 }

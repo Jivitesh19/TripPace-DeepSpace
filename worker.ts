@@ -24,7 +24,8 @@ import { registerAgent } from './src/ai/agent.js'
 import { buildTools } from './src/ai/tools.js'
 import { tasks as cronTasks, runTask as runCronTask } from './src/cron.js'
 import { runJob } from './src/jobs.js'
-import { schemas } from './src/schemas.js'
+import { schemas, schemasForRoom } from './src/schemas.js'
+import { parseTripRoomId } from './src/trip-room.js'
 import { registerActionRoutes } from './src/server/action-routes.js'
 import {
   registerAuthAndIntegrationRoutes,
@@ -32,7 +33,7 @@ import {
   registerStaticRoutes,
   resolveAuth,
 } from './src/server/http-routes.js'
-import { registerRealtimeRoutes } from './src/server/realtime-routes.js'
+import { registerRealtimeRoutes, registerTripRoomGuard } from './src/server/realtime-routes.js'
 
 // Dynamic deploy reads this manifest to create the app's DO bindings.
 export const __DO_MANIFEST__ = [
@@ -44,9 +45,19 @@ export const __DO_MANIFEST__ = [
   { binding: 'JOB_ROOMS', className: 'AppJobRoom', sqlite: true },
 ] as const satisfies DOManifest
 
+/**
+ * One class serves two room shapes, chosen by the room's name:
+ * - `app:<APP_ID>` — the app room, owned (admin) by the app owner;
+ * - `trip:<ownerUserId>:<tripId>` — one room per trip, owned (admin) by the
+ *   user whose id is in the name, serving only the trip collections.
+ */
 export class AppRecordRoom extends RecordRoom<Env> {
   constructor(state: DurableObjectState, env: Env) {
-    super(state, env, schemas, { ownerUserId: env.OWNER_USER_ID })
+    const roomName = state.id.name
+    const trip = parseTripRoomId(roomName)
+    super(state, env, schemasForRoom(roomName), {
+      ownerUserId: trip ? trip.ownerUserId : env.OWNER_USER_ID,
+    })
   }
 }
 
@@ -135,6 +146,7 @@ app.use('*', async (c, next) => {
 // Registration order is part of the worker contract. The wildcard auth route
 // follows its special cases, AI precedes platform proxies, and static is last.
 registerAuthAndIntegrationRoutes(app)
+registerTripRoomGuard(app)
 registerRealtimeRoutes(app)
 registerActionRoutes(app, resolveAuth)
 // Every scaffold exposes selected tools through HTTP, MCP and browser tools.

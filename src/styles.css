@@ -1,5 +1,6 @@
 @import "tailwindcss" source(none);
 @import "./themes.css";
+@import "./trippace.css";
 
 /* Scan local source + SDK components for Tailwind class usage */
 @source "./**/*.{ts,tsx}";
@@ -91,6 +92,11 @@
   --color-shell: #0a0a0a;
   --color-shell-panel: #161616;
 
+  /* TripPace type + accents (theme values live in themes.css) */
+  --font-display: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Public Sans", ui-sans-serif, system-ui, sans-serif;
+  --color-tip: #e0b562;
+
   /* Animations */
   --animate-pulse-glow: pulse-glow 2s ease-in-out infinite;
 }
@@ -164,7 +170,7 @@
   }
 
   body {
-    font-family: 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: var(--font-sans);
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;

@@ -18,6 +18,11 @@
 
 export const THEMES = [
   {
+    id: 'trippace',
+    label: 'TripPace',
+    description: 'TripPace night: deep slate, mint primary, warm accents.',
+  },
+  {
     id: 'slate',
     label: 'Slate',
     description: 'Neutral dark placeholder default. Replace with your own theme.',

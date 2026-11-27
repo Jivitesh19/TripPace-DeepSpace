@@ -11,6 +11,7 @@ import type { Context, Hono } from 'hono'
 import { authenticatedRoomRequest, resolveAppRole, verifyJwt } from 'deepspace/worker'
 import type { JwtVerifierConfig, VerifyResult } from 'deepspace/worker'
 import type { AppContext, Env } from '../../worker.js'
+import { isTripRoomId, TRIP_ROOM_PREFIX } from '../trip-room.js'
 
 function jwtConfig(env: Env): JwtVerifierConfig {
   return { publicKey: env.AUTH_JWT_PUBLIC_KEY, issuer: env.AUTH_JWT_ISSUER }
@@ -118,6 +119,28 @@ async function resolveDocsYjsRole(
   if (collaborators.includes(userId)) return 'viewer'
 
   return null
+}
+
+/**
+ * Trip rooms (`trip:<ownerUserId>:<tripId>`) are signed-in only: a trip's
+ * records and roster never open to an anonymous socket, and a malformed
+ * trip-looking name is refused before it can mint a stray Durable Object.
+ * Runs as middleware ahead of the generic `/ws/:roomId` and presence routes,
+ * which then do the normal verified-identity forwarding.
+ */
+export function registerTripRoomGuard(app: Hono<AppContext>): void {
+  const guard = async (c: Context<AppContext>, next: () => Promise<void>) => {
+    const id = c.req.param('roomId') ?? c.req.param('scopeId') ?? ''
+    if (!id.startsWith(`${TRIP_ROOM_PREFIX}:`)) return next()
+    if (!isTripRoomId(id)) return new Response('Not found', { status: 404 })
+    const token = new URL(c.req.url).searchParams.get('token')
+    if (!token) return new Response('Unauthorized', { status: 401 })
+    const auth = (await verifyJwt(jwtConfig(c.env), token)).result
+    if (!auth) return new Response('Unauthorized', { status: 401 })
+    return next()
+  }
+  app.use('/ws/presence/:scopeId', guard)
+  app.use('/ws/:roomId', guard)
 }
 
 export function registerRealtimeRoutes(app: Hono<AppContext>): void {
